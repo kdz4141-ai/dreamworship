@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>드림워십</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3949ab">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="드림워십"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;900&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#3949ab}
+body{position:fixed;inset:0;font:16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff}
+body::after{content:"";position:absolute;inset:auto 0 0;height:env(safe-area-inset-bottom);background:#27327f}
+body.app::after{background:#fff}@media(prefers-color-scheme:dark){body.app::after{background:#212432}}
+iframe{position:absolute;top:env(safe-area-inset-top);left:0;width:100%;height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:0}
+#s{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#4a5cc7,#27327f);transition:opacity .45s,visibility .45s}
+#s.off{opacity:0;visibility:hidden}
+#s svg{width:190px;height:190px}#s b{font-size:44px;line-height:1.1;font-weight:900;margin-top:14px}#s p{margin:12px 24px 0;color:#dfe3ff;min-height:3em;word-break:keep-all}
+.l{stroke-dasharray:2300;animation:l 1s ease-out both}
+.h,.t{transform-box:fill-box;transform-origin:center}.h{animation:p .35s .1s ease-out both}.t{animation:p .5s .85s ease-out both,w 2.4s 1.5s ease-in-out infinite}
+@keyframes l{from{stroke-dashoffset:2300}to{stroke-dashoffset:0}}@keyframes p{from{scale:0}to{scale:1}}@keyframes w{50%{scale:.72}}
+@media(prefers-reduced-motion:reduce){.l,.h,.t{animation:none}#s{transition:none}}
+</style></head><body>
+<iframe id="f" title="드림워십" allow="clipboard-write; fullscreen"></iframe>
+<div id="s" role="status"><svg viewBox="180 150 700 740" aria-hidden="true"><path class="l" d="M442 772V246H556A236 236 0 0 1 556 718H442" fill="none" stroke="#fff" stroke-width="84" stroke-linejoin="round"/><g class="h"><ellipse cx="362" cy="772" rx="130" ry="94" transform="rotate(-20 362 772)" fill="#fff"/></g><path class="t" fill="#ffd166" d="M612 382Q628 466 712 482Q628 498 612 582Q596 498 512 482Q596 466 612 382Z"/></svg><b>드림워십</b><p id="p">함께 준비하고, 함께 예배해요</p></div>
+<script>
+const LOCAL=location.hostname==='localhost',APP=LOCAL?'/team.html':'https://script.google.com/macros/s/AKfycbwJWEnHBt6Afbi7YGg3IS9Px6umLtZ1h8nbvkVXIVDA7VODU9vlg1csYL3OalPAEAgN/exec';
+const f=document.getElementById('f'),s=document.getElementById('s'),t0=Date.now();
+const get=k=>{try{return localStorage.getItem('dw-'+k)||''}catch{return ''}},set=(k,v)=>{try{v?localStorage.setItem('dw-'+k,v):localStorage.removeItem('dw-'+k)}catch{}};
+const show=()=>setTimeout(()=>s.classList.add('off'),Math.max(0,1500-(Date.now()-t0)));
+const ok=o=>(o.startsWith('https://')&&o.endsWith('.googleusercontent.com'))||(LOCAL&&o===location.origin);
+const mine=w=>{for(let i=0;w&&i<8;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}return false};
+addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)||!d||d.dw!==1)return;
+ if('token'in d){set('token',String(d.token||''));set('name',String(d.name||''))}
+ if(d.hello)e.source.postMessage({dw:1,name:get('name'),token:get('token')},e.origin);
+ if(d.screen){document.body.classList.toggle('app',d.screen==='app');show()}});
+f.src=APP;
+setTimeout(()=>{if(!s.classList.contains('off'))document.getElementById('p').textContent='조금만 기다려 주세요. 인터넷이 느리면 시간이 걸릴 수 있어요.'},9000);
+setTimeout(show,20000);
+</script></body></html>
