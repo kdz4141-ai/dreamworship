@@ -29,10 +29,17 @@ const f=document.getElementById('f'),s=document.getElementById('s'),t0=Date.now(
 const get=k=>{try{return localStorage.getItem('dw-'+k)||''}catch{return ''}},set=(k,v)=>{try{v?localStorage.setItem('dw-'+k,v):localStorage.removeItem('dw-'+k)}catch{}};
 const show=()=>setTimeout(()=>s.classList.add('off'),Math.max(0,1500-(Date.now()-t0)));
 const ok=o=>(o.startsWith('https://')&&o.endsWith('.googleusercontent.com'))||(LOCAL&&o===location.origin);
+const idb=(()=>{let p;const open=()=>p??=new Promise((ok,no)=>{const q=indexedDB.open('dw-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'}).createIndex('t','t');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ const run=async(m,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('f',m),s=t.objectStore('f');let v;fn(s,x=>v=x);t.oncomplete=()=>ok(v);t.onerror=t.onabort=()=>no(t.error)})};
+ return{get:id=>run('readwrite',(s,set)=>{s.get(id).onsuccess=e=>{const o=e.target.result;if(o){set(o.data);o.t=Date.now();s.put(o)}}}).catch(()=>null),
+ put:(id,data)=>run('readwrite',s=>{s.put({id,t:Date.now(),data});s.index('t').getAllKeys().onsuccess=e=>e.target.result.slice(0,-60).forEach(k=>s.delete(k))}).catch(()=>{}),
+ wipe:()=>run('readwrite',s=>s.clear()).catch(()=>{})}})();
 const mine=w=>{for(let i=0;w&&i<8;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}return false};
 addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)||!d||d.dw!==1)return;
- if('token'in d){set('token',String(d.token||''));set('name',String(d.name||''))}
- if(d.hello)e.source.postMessage({dw:1,name:get('name'),token:get('token')},e.origin);
+ if('token'in d){set('token',String(d.token||''));set('name',String(d.name||''));if(!d.token)idb.wipe()}
+ if(d.hello)e.source.postMessage({dw:1,name:get('name'),token:get('token'),files:1},e.origin);
+ if(d.ask)idb.get(String(d.file)).then(data=>e.source.postMessage({dw:1,got:d.ask,data},e.origin));
+ if(d.keep)idb.put(String(d.keep),d.data);
  if(d.screen){document.body.classList.toggle('app',d.screen==='app');show()}});
 f.src=APP;
 setTimeout(()=>{if(!s.classList.contains('off'))document.getElementById('p').textContent='조금만 기다려 주세요. 인터넷이 느리면 시간이 걸릴 수 있어요.'},9000);
