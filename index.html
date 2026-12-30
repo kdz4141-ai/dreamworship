@@ -24,10 +24,13 @@ iframe{position:absolute;top:env(safe-area-inset-top);left:0;width:100%;height:c
 .h,.t{transform-box:fill-box;transform-origin:center}.h{animation:p .35s .1s ease-out both}.t{animation:p .5s .85s ease-out both,w 2.4s 1.5s ease-in-out infinite}
 @keyframes l{from{stroke-dashoffset:2300}to{stroke-dashoffset:0}}@keyframes p{from{scale:0}to{scale:1}}@keyframes w{50%{scale:.72}}
 @media(prefers-reduced-motion:reduce){.l,.h,.t{animation:none}#s{transition:none}}
+#n{border:0;border-radius:20px;padding:24px 20px 18px;width:min(340px,calc(100vw - 72px));background:#fff;color:#1c1f2b;text-align:center;word-break:keep-all}#n::backdrop{background:#0d0f18cc}#n b{font-size:20px}#n p{margin:10px 0 18px;white-space:pre-line}#n button{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:14px;font:inherit;font-weight:700;background:#eceef8;color:#1c1f2b}#n .go{background:#3949ab;color:#fff}#n [hidden]{display:none}
+@media(prefers-color-scheme:dark){#n{background:#212432;color:#f1f2f8}#n button{background:#343849;color:#f1f2f8}#n .go{background:#5c6bd6}}
 </style></head><body>
 <div class="st" aria-hidden="true"></div>
 <iframe id="f" title="드림워십" allow="web-share *; clipboard-write; fullscreen"></iframe>
 <div id="s" role="status"><svg viewBox="180 150 700 740" aria-hidden="true"><path class="l" d="M442 772V246H556A236 236 0 0 1 556 718H442" fill="none" stroke="#fff" stroke-width="84" stroke-linejoin="round"/><g class="h"><ellipse cx="362" cy="772" rx="130" ry="94" transform="rotate(-20 362 772)" fill="#fff"/></g><path class="t" fill="#ffd166" d="M612 382Q628 466 712 482Q628 498 612 582Q596 498 512 482Q596 466 612 382Z"/></svg><b>드림워십</b><p id="p">함께 준비하고, 함께 예배해요</p></div>
+<dialog id="n" aria-labelledby="nt"><b id="nt"></b><p id="np"></p><button class="go" id="ng"></button><button id="nx">닫기</button></dialog>
 <script>
 const LOCAL=location.hostname==='localhost',APP=LOCAL?'/team.html':'https://script.google.com/macros/s/AKfycbwJWEnHBt6Afbi7YGg3IS9Px6umLtZ1h8nbvkVXIVDA7VODU9vlg1csYL3OalPAEAgN/exec';
 const f=document.getElementById('f'),s=document.getElementById('s'),t0=Date.now();
@@ -43,11 +46,29 @@ const idb=(()=>{let p;const open=()=>p??=new Promise((ok,no)=>{const q=indexedDB
 const mine=w=>{for(let i=0;w&&i<8;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}return false};
 addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)||!d||d.dw!==1)return;
  if('token'in d){set('token',String(d.token||''));set('name',String(d.name||''));if(!d.token)idb.wipe()}
+ if(d.push){who=e;d.push==='open'?openPush(String(d.key||'')):d.push==='drop'?drop():tell()}
  if(d.hello)e.source.postMessage({dw:1,name:get('name'),token:get('token'),files:1},e.origin);
  if(d.ask)idb.get(String(d.file)).then(data=>e.source.postMessage({dw:1,got:d.ask,data},e.origin));
  if(d.keep)idb.put(String(d.keep),d.data);
  if('dim'in d)document.body.classList.toggle('dim',!!d.dim);
  if(d.screen){document.body.classList.toggle('app',d.screen==='app');show()}});
+let who=null,pk='';const $=i=>document.getElementById(i),can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,alone=matchMedia('(display-mode:standalone)').matches||!!navigator.standalone;
+const now=async()=>{if(!can)return null;const r=await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null};
+async function tell(x){const s=await now().catch(()=>null),on=!!s&&Notification.permission==='granted';who?.source.postMessage({dw:1,push:{on,sub:on?s.toJSON():null,...x}},who.origin);return on}
+async function drop(){const s=await now().catch(()=>null);if(s)await s.unsubscribe().catch(()=>{});return s?.endpoint||''}
+const card=(t,p,go,fn)=>{$('nt').textContent=t;$('np').textContent=p;$('ng').hidden=!go;$('ng').disabled=false;$('ng').textContent=go||'';$('ng').onclick=fn||null;if(!$('n').open)$('n').showModal()};
+async function openPush(key){pk=key;
+ if(!can)return ios&&!alone?card('홈 화면에 먼저 추가해 주세요','사파리의 공유 버튼에서 "홈 화면에 추가"를 누르고, 새로 생긴 드림워십 아이콘으로 열면 알림을 켤 수 있습니다.'):ios?card('업데이트가 필요합니다','알림은 iOS 16.4 이상에서 받을 수 있습니다. 설정 > 일반 > 소프트웨어 업데이트를 확인해 주세요.'):card('여기서는 켤 수 없습니다','크롬에서 드림워십을 열어 다시 눌러 주세요.');
+ if(Notification.permission==='denied')return card('알림이 막혀 있습니다',ios?'아이폰 설정 > 알림 > 드림워십에서 알림 허용을 켠 뒤 앱을 다시 열어 주세요.':'브라우저 설정에서 이 사이트의 알림을 허용한 뒤 다시 열어 주세요.');
+ if(await tell())return card('알림이 켜져 있습니다','이 기기로 공지와 예배 전날 안내가 옵니다.','이 기기 알림 끄기',async()=>{$('ng').disabled=true;const off=await drop();$('n').close();tell({off})});
+ card('알림을 켤까요?','공지와 예배 전날 안내를 이 기기로 보내 드립니다. 다음 화면에서 허용을 눌러 주세요.','알림 켜기',turnOn)}
+async function turnOn(){$('ng').disabled=true;$('ng').textContent='켜는 중';try{
+ if(await Notification.requestPermission()!=='granted')return card('알림이 꺼져 있습니다','허용하지 않아 알림을 켜지 못했습니다. 필요할 때 다시 눌러 주세요.');
+ await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready,k=Uint8Array.from(atob(pk.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),o={userVisibleOnly:true,applicationServerKey:k};
+ try{await r.pushManager.subscribe(o)}catch(x){await drop();await r.pushManager.subscribe(o)}
+ $('n').close();tell({fresh:1})}catch(x){console.error(x);card('알림을 켜지 못했습니다','인터넷 연결을 확인하고 다시 시도해 주세요.','다시 시도',turnOn)}}
+$('nx').onclick=()=>$('n').close();
 f.src=APP;
 setTimeout(()=>{if(!s.classList.contains('off'))document.getElementById('p').textContent='조금만 기다려 주세요. 인터넷이 느리면 시간이 걸릴 수 있어요.'},9000);
 setTimeout(show,20000);
