@@ -51,7 +51,7 @@ addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)|
  if(d.ask)idb.get(String(d.file)).then(data=>e.source.postMessage({dw:1,got:d.ask,data},e.origin));
  if(d.keep)idb.put(String(d.keep),d.data);
  if('nav'in d){nf=e;want=d.nav?1:0;clearTimeout(nt);nt=setTimeout(sync,120)}
- if(d.build&&get('build')!==String(d.build)){set('build',String(d.build));location.reload();return}
+ if(d.build&&get('build')!==String(d.build)){set('build',String(d.build));document.body.classList.remove('app','dim');s.classList.remove('off');f.src=APP;return}
  if('dim'in d)document.body.classList.toggle('dim',!!d.dim);
  if(d.screen){document.body.classList.toggle('app',d.screen==='app');show()}});
 let who=null,pk='',nf=null,want=0,skip=0,nt,hist=history.state?.dw?1:0;const $=i=>document.getElementById(i),can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
