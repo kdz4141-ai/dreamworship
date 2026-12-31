@@ -46,7 +46,7 @@ const idb=(()=>{let p;const open=()=>p??=new Promise((ok,no)=>{const q=indexedDB
 const mine=w=>{for(let i=0;w&&i<8;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}return false};
 addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)||!d||d.dw!==1)return;
  if('token'in d){set('token',String(d.token||''));set('name',String(d.name||''));if(!d.token)idb.wipe()}
- if(d.push){who=e;d.push==='open'?openPush(String(d.key||'')):d.push==='drop'?drop():tell()}
+ if(d.push){who=e;d.push==='open'?openPush(String(d.key||'')):d.push==='ask'?ask(String(d.key||'')):d.push==='drop'?drop():tell()}
  if(d.hello)e.source.postMessage({dw:1,name:get('name'),token:get('token'),files:1},e.origin);
  if(d.ask)idb.get(String(d.file)).then(data=>e.source.postMessage({dw:1,got:d.ask,data},e.origin));
  if(d.keep)idb.put(String(d.keep),d.data);
@@ -57,18 +57,19 @@ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userA
 const now=async()=>{if(!can)return null;const r=await navigator.serviceWorker.getRegistration();return r?r.pushManager.getSubscription():null};
 async function tell(x){const s=await now().catch(()=>null),on=!!s&&Notification.permission==='granted';who?.source.postMessage({dw:1,push:{on,sub:on?s.toJSON():null,...x}},who.origin);return on}
 async function drop(){const s=await now().catch(()=>null);if(s)await s.unsubscribe().catch(()=>{});return s?.endpoint||''}
-const card=(t,p,go,fn)=>{$('nt').textContent=t;$('np').textContent=p;$('ng').hidden=!go;$('ng').disabled=false;$('ng').textContent=go||'';$('ng').onclick=fn||null;if(!$('n').open)$('n').showModal()};
+const card=(t,p,go,fn,no)=>{$('nx').textContent=no||'닫기';$('nt').textContent=t;$('np').textContent=p;$('ng').hidden=!go;$('ng').disabled=false;$('ng').textContent=go||'';$('ng').onclick=fn||null;if(!$('n').open)$('n').showModal()};
 async function openPush(key){pk=key;
  if(!can)return ios&&!alone?card('홈 화면에 먼저 추가해 주세요','사파리의 공유 버튼에서 "홈 화면에 추가"를 누르고, 새로 생긴 드림워십 아이콘으로 열면 알림을 켤 수 있습니다.'):ios?card('업데이트가 필요합니다','알림은 iOS 16.4 이상에서 받을 수 있습니다. 설정 > 일반 > 소프트웨어 업데이트를 확인해 주세요.'):card('여기서는 켤 수 없습니다','크롬에서 드림워십을 열어 다시 눌러 주세요.');
  if(Notification.permission==='denied')return card('알림이 막혀 있습니다',ios?'아이폰 설정 > 알림 > 드림워십에서 알림 허용을 켠 뒤 앱을 다시 열어 주세요.':'브라우저 설정에서 이 사이트의 알림을 허용한 뒤 다시 열어 주세요.');
  if(await tell())return card('알림이 켜져 있습니다','이 기기로 공지와 예배 전날 안내가 옵니다.','이 기기 알림 끄기',async()=>{$('ng').disabled=true;const off=await drop();$('n').close();tell({off})});
- card('알림을 켤까요?','공지와 예배 전날 안내를 이 기기로 보내 드립니다. 다음 화면에서 허용을 눌러 주세요.','알림 켜기',turnOn)}
+ card('알림을 켤까요?','공지와 예배 전날 안내를 이 기기로 보내 드립니다. 다음 화면에서 허용을 눌러 주세요.','알림 켜기',turnOn,'나중에')}
+function ask(key){if(!can||get('asked')||$('n').open||Notification.permission!=='default')return;pk=key;card('알림을 받을까요?','공지와 예배 전날 안내를 이 기기로 보내 드립니다. 나중에 홈 오른쪽 위의 종에서도 켤 수 있습니다.','알림 켜기',turnOn,'나중에')}
 async function turnOn(){$('ng').disabled=true;$('ng').textContent='켜는 중';try{
  if(await Notification.requestPermission()!=='granted')return card('알림이 꺼져 있습니다','허용하지 않아 알림을 켜지 못했습니다. 필요할 때 다시 눌러 주세요.');
  await navigator.serviceWorker.register('sw.js');const r=await navigator.serviceWorker.ready,k=Uint8Array.from(atob(pk.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),o={userVisibleOnly:true,applicationServerKey:k};
  try{await r.pushManager.subscribe(o)}catch(x){await drop();await r.pushManager.subscribe(o)}
  $('n').close();tell({fresh:1})}catch(x){console.error(x);card('알림을 켜지 못했습니다','인터넷 연결을 확인하고 다시 시도해 주세요.','다시 시도',turnOn)}}
-$('nx').onclick=()=>$('n').close();
+$('nx').onclick=()=>$('n').close();$('n').onclose=()=>set('asked','1');
 f.src=APP;
 setTimeout(()=>{if(!s.classList.contains('off'))document.getElementById('p').textContent='조금만 기다려 주세요. 인터넷이 느리면 시간이 걸릴 수 있어요.'},9000);
 setTimeout(show,20000);
