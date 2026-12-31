@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;900&display=swap">
 <style>
 :root{--b:max(0px,calc(env(safe-area-inset-bottom) - 14px))}
-html,body{margin:0;height:100%;overflow:hidden;background:#3949ab}
+html,body{overscroll-behavior-x:none;margin:0;height:100%;overflow:hidden;background:#3949ab}
 body{position:fixed;inset:0;font:16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#fff}
 body::after{content:"";position:absolute;inset:auto 0 0;height:var(--b);background:#27327f}
 body.app::after{background:#fff}@media(prefers-color-scheme:dark){body.app::after{background:#212432}}
@@ -51,6 +51,7 @@ addEventListener('message',e=>{const d=e.data;if(!ok(e.origin)||!mine(e.source)|
  if(d.ask)idb.get(String(d.file)).then(data=>e.source.postMessage({dw:1,got:d.ask,data},e.origin));
  if(d.keep)idb.put(String(d.keep),d.data);
  if('nav'in d){nf=e;want=d.nav?1:0;clearTimeout(nt);nt=setTimeout(sync,120)}
+ if(d.build&&get('build')!==String(d.build)){set('build',String(d.build));location.reload();return}
  if('dim'in d)document.body.classList.toggle('dim',!!d.dim);
  if(d.screen){document.body.classList.toggle('app',d.screen==='app');show()}});
 let who=null,pk='',nf=null,want=0,skip=0,nt,hist=history.state?.dw?1:0;const $=i=>document.getElementById(i),can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
